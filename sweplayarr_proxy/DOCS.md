@@ -74,6 +74,10 @@ i Sweplayarr fortsätter lagras av Sweplayarr på LXC:n.
 
 ## Felsökning och begränsningar
 
+- **Konfigurationsfel vid start:** loggen anger fältnamnet, utan att visa värdet.
+  `server_ip` ska vara enbart IP-adress (ingen `https://`), `server_port` ett
+  heltal (normalt `443`) och fingeravtrycket enbart hexvärdet efter `=`.
+  Fyll i webbinloggningen i Home Assistant; skicka den inte i chatten.
 - **Certifikatet matchar inte:** verifiera på LXC:n; acceptera inte ett okänt
   fingeravtryck från nätverket.
 - **Webbinloggningen avvisas:** kontrollera Sweplayarr-användarnamn/lösenord.

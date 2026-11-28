@@ -31,22 +31,30 @@ class Settings:
 
     @classmethod
     def load(cls, options):
+        if not isinstance(options, dict):
+            raise ProxyError("Tillaggets konfigurering maste vara ett objekt med server_ip, server_port, username, password och certificate_sha256.")
         try:
-            host = ipaddress.IPv4Address(options["server_ip"])
-            if not any(host in network for network in PRIVATE_NETWORKS):
-                raise ValueError()
-            port = options["server_port"]
-            username, password = options["username"], options["password"]
-            fingerprint = options["certificate_sha256"].replace(":", "").strip().lower()
-            if (type(port) is not int or not 1 <= port <= 65535 or
-                    not isinstance(username, str) or not username or ":" in username or
-                    not isinstance(password, str) or not password or
-                    any(ord(char) < 32 or ord(char) == 127 for char in username + password) or
-                    len(username) > 256 or len(password) > 1024 or
-                    len(fingerprint) != 64 or any(char not in "0123456789abcdef" for char in fingerprint)):
-                raise ValueError()
-        except (KeyError, TypeError, ValueError, AttributeError):
-            raise ProxyError("Kontrollera privat server-IP, port, webbinloggning och certifikatets SHA-256 i tillaggets konfigurering.") from None
+            host = ipaddress.IPv4Address(options.get("server_ip"))
+        except (TypeError, ValueError):
+            raise ProxyError("server_ip: ange LXC:ns privata IPv4-adress utan https://, port eller sokvag.") from None
+        if not any(host in network for network in PRIVATE_NETWORKS):
+            raise ProxyError("server_ip: adressen maste ligga inom 10/8, 172.16/12 eller 192.168/16.")
+        port = options.get("server_port")
+        if type(port) is not int or not 1 <= port <= 65535:
+            raise ProxyError("server_port: ange ett heltal mellan 1 och 65535, normalt 443. Anvand inte citationstecken i YAML.")
+        for key, maximum in (("username", 256), ("password", 1024)):
+            value = options.get(key)
+            if (not isinstance(value, str) or not 1 <= len(value) <= maximum or
+                    any(ord(char) < 32 or ord(char) == 127 for char in value) or
+                    (key == "username" and ":" in value)):
+                raise ProxyError(f"{key}: ange giltig webbinloggning for Sweplayarr i tillaggets konfigurering, inte TV4-kontot.")
+        username, password = options["username"], options["password"]
+        fingerprint = options.get("certificate_sha256")
+        if not isinstance(fingerprint, str):
+            raise ProxyError("certificate_sha256: ange certifikatets SHA-256-fingeravtryck som text.")
+        fingerprint = fingerprint.replace(":", "").strip().lower()
+        if len(fingerprint) != 64 or any(char not in "0123456789abcdef" for char in fingerprint):
+            raise ProxyError("certificate_sha256: ange endast de 64 hextecknen efter '=' i fingeravtrycket. Kolon ar tillatna.")
         authorization = "Basic " + base64.b64encode(f"{username}:{password}".encode()).decode("ascii")
         return cls(str(host), port, authorization, fingerprint)
 

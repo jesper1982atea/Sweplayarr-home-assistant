@@ -1,5 +1,5 @@
 name: Sweplayarr proxy
-version: "0.1.0"
+version: "0.1.1"
 slug: sweplayarr_proxy
 description: Manage an existing Sweplayarr server through Home Assistant Ingress.
 url: https://github.com/jesper1982atea/Sweplayarr-home-assistant
