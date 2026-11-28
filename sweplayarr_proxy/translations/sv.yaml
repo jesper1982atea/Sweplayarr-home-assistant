@@ -1,0 +1,16 @@
+configuration:
+  server_ip:
+    name: Sweplayarrs IP-adress
+    description: Den befintliga LXC:ns privata IPv4-adress.
+  server_port:
+    name: HTTPS-port
+    description: Normalt 443. HTTP stöds inte.
+  username:
+    name: Webbanvändarnamn
+    description: Sweplayarrs webbinloggning, inte TV4-kontot.
+  password:
+    name: Webblösenord
+    description: Sweplayarrs webblösenord. Sparas i tilläggsinställningarna.
+  certificate_sha256:
+    name: Certifikatets SHA-256
+    description: Läs fingeravtrycket direkt på betrodd LXC-terminal.
